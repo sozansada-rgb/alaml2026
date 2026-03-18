@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>معايدة بستان الأمل - المربية سوزان سعدة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Amiri:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root { --main-color: #FF6B6B; }
+        * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+        
+        body { 
+            font-family: 'Cairo', sans-serif; 
+            background: #f0f4f8; 
+            margin: 0; 
+            padding: 10px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center;
+        }
+        
+        .header { text-align: center; margin-bottom: 15px; background: #fff; padding: 15px; border-radius: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); width: 100%; max-width: 900px; }
+        .header h1 { color: #4834d4; font-size: 24px; margin: 0; }
+        .header p { color: #eb4d4b; font-weight: bold; font-size: 18px; margin-top: 5px; }
+
+        .container { 
+            width: 100%; 
+            max-width: 900px; 
+            background: #fff; 
+            padding: 20px; 
+            border-radius: 25px; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1); 
+            display: grid; 
+            grid-template-columns: 1fr 1.1fr; 
+            gap: 20px; 
+        }
+        
+        .form-side { display: flex; flex-direction: column; gap: 15px; }
+        .input-group { display: flex; flex-direction: column; gap: 8px; }
+        label { font-weight: 700; color: #333; font-size: 14px; border-right: 4px solid var(--main-color); padding-right: 8px; }
+        
+        input[type="text"] { 
+            padding: 14px; border: 2px solid #ddd; border-radius: 15px; 
+            font-family: 'Cairo'; font-size: 16px; width: 100%; outline: none;
+        }
+
+        .choices-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .choice-btn { 
+            background: #fff; border: 2px solid #eee; padding: 12px 5px; border-radius: 15px; 
+            cursor: pointer; font-size: 13px; text-align: center; font-weight: bold; 
+            font-family: 'Cairo'; transition: 0.2s; -webkit-appearance: none;
+        }
+        .choice-btn.selected { background: var(--main-color); color: white; border-color: var(--main-color); }
+
+        .color-container { display: flex; gap: 12px; padding: 5px 0; justify-content: center; }
+        .color-circle { 
+            width: 50px; height: 50px; border-radius: 15px; cursor: pointer; 
+            border: 3px solid #fff; box-shadow: 0 3px 6px rgba(0,0,0,0.1); transition: 0.3s; 
+            display: flex; align-items: center; justify-content: center; font-size: 20px;
+            -webkit-appearance: none;
+        }
+        .color-circle.active { transform: scale(1.1); border: 3px solid #000; }
+
+        .btn-action { 
+            padding: 16px; border: none; border-radius: 20px; cursor: pointer; 
+            font-family: 'Cairo'; font-weight: 900; font-size: 16px; 
+            transition: 0.3s; color: white; display: flex; align-items: center; 
+            justify-content: center; gap: 10px; width: 100%;
+        }
+        .btn-share { background: #4834d4; }
+        .btn-download { background: #20bf6b; }
+        
+        .preview-side { display: flex; flex-direction: column; align-items: center; }
+        #canvasPreview { 
+            width: 100%; max-width: 380px; border-radius: 20px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); border: 4px solid #fff;
+            -webkit-touch-callout: default; 
+        }
+        
+        .instruction { 
+            font-size: 14px; color: #2c3e50; margin-top: 15px; text-align: center; 
+            font-weight: bold; line-height: 1.5; background: #fff; padding: 10px; border-radius: 15px; border: 2px dashed var(--main-color);
+        }
+
+        canvas { display: none; }
+
+        @media (max-width: 800px) {
+            .container { grid-template-columns: 1fr; }
+            .preview-side { order: -1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>معايدة بستان الأمل 🌈</h1>
+        <p>المربية: سوزان سعدة</p>
+    </div>
+
+    <div class="container">
+        <!-- خيارات الإدخال -->
+        <div class="form-side">
+            <div class="input-group">
+                <label>اسم الطفل / الطفلة:</label>
+                <input type="text" id="childName" placeholder="اكتب الاسم هنا.." oninput="drawCard()">
+            </div>
+
+            <div class="input-group">
+                <label>ماذا تحب في العيد؟</label>
+                <div class="choices-grid">
+                    <button type="button" class="choice-btn" onclick="toggleChoice(this, 'أحب حلويات العيد 🍬')">حلويات العيد 🍬</button>
+                    <button type="button" class="choice-btn" onclick="toggleChoice(this, 'أحب ألعاب العيد 🧸')">ألعاب العيد 🧸</button>
+                    <button type="button" class="choice-btn" onclick="toggleChoice(this, 'أحب ملابس العيد 👕')">ملابس العيد 👕</button>
+                    <button type="button" class="choice-btn" onclick="toggleChoice(this, 'أحب عيدية العيد 💰')">عيدية العيد 💰</button>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>ارفع صورة الطفل:</label>
+                <input type="file" id="imageInput" accept="image/*" onchange="handleImage(this)">
+            </div>
+
+            <div class="input-group">
+                <label>اختر لون الرمز المفضل:</label>
+                <div class="color-container">
+                    <button type="button" class="color-circle active" style="background: #4834d4;" onclick="changeTheme('#4834d4', '🌙', this)">🌙</button>
+                    <button type="button" class="color-circle" style="background: #eb4d4b;" onclick="changeTheme('#eb4d4b', '🏮', this)">🏮</button>
+                    <button type="button" class="color-circle" style="background: #f0932b;" onclick="changeTheme('#f0932b', '🕌', this)">🕌</button>
+                    <button type="button" class="color-circle" style="background: #20bf6b;" onclick="changeTheme('#20bf6b', '🕋', this)">🕋</button>
+                </div>
+            </div>
+
+            <button type="button" class="btn-action btn-share" onclick="shareCard()">📲 مشاركة البطاقة</button>
+            <button type="button" class="btn-action btn-download" onclick="downloadCard()">📥 حفظ البطاقة</button>
+        </div>
+
+        <!-- المعاينة -->
+        <div class="preview-side">
+            <img id="canvasPreview" src="" alt="المعاينة">
+            <div class="instruction">
+                ✨ أهلاً بكم في بستان الأمل ✨<br>
+                بعد الانتهاء، اضغط مطولاً على الصورة واحفظها في جهازك.
+            </div>
+        </div>
+    </div>
+
+    <canvas id="mainCanvas" width="1000" height="1400"></canvas>
+
+    <script>
+        const canvas = document.getElementById('mainCanvas');
+        const ctx = canvas.getContext('2d');
+        const preview = document.getElementById('canvasPreview');
+        let currentTheme = '#4834d4';
+        let currentSymbol = '🌙';
+        let userImage = null;
+        let childChoice = "كل عام وأنتم بألف خير ✨";
+
+        function toggleChoice(el, text) {
+            document.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
+            el.classList.add('selected');
+            childChoice = text;
+            drawCard();
+        }
+
+        function changeTheme(color, symbol, element) {
+            currentTheme = color;
+            currentSymbol = symbol;
+            document.querySelectorAll('.color-circle').forEach(c => c.classList.remove('active'));
+            element.classList.add('active');
+            drawCard();
+        }
+
+        function handleImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = () => { userImage = img; drawCard(); };
+                    img.src = e.target.result;
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function drawCard() {
+            const name = document.getElementById('childName').value || "بستان الأمل";
+            
+            // خلفية بيضاء
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // خلفية ملونة خفيفة في الأعلى
+            ctx.fillStyle = currentTheme;
+            ctx.globalAlpha = 0.05;
+            ctx.fillRect(0, 0, canvas.width, 500);
+            ctx.globalAlpha = 1.0;
+
+            // إطار ملون
+            ctx.strokeStyle = currentTheme;
+            ctx.lineWidth = 45;
+            ctx.lineJoin = "round";
+            ctx.strokeRect(25, 25, canvas.width - 50, canvas.height - 50);
+
+            const centerX = canvas.width / 2;
+
+            // رمز العيد المختار في الخلفية
+            ctx.textAlign = "center";
+            ctx.fillStyle = currentTheme;
+            ctx.globalAlpha = 0.15;
+            ctx.font = "420px Cairo";
+            ctx.fillText(currentSymbol, centerX, 450);
+            ctx.globalAlpha = 1.0;
+
+            // صورة الطفل داخل دائرة
+            if (userImage) {
+                ctx.save();
+                ctx.beginPath(); ctx.arc(centerX, 350, 200, 0, Math.PI * 2); ctx.clip();
+                const aspect = userImage.width / userImage.height;
+                let drawW, drawH;
+                if(aspect > 1) { drawH = 400; drawW = 400 * aspect; }
+                else { drawW = 400; drawH = 400 / aspect; }
+                ctx.drawImage(userImage, centerX - drawW/2, 350 - drawH/2, drawW, drawH);
+                ctx.restore();
+                ctx.strokeStyle = currentTheme; ctx.lineWidth = 15; ctx.stroke();
+            } else {
+                ctx.fillStyle = "#f8f9fa";
+                ctx.beginPath(); ctx.arc(centerX, 350, 150, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = currentTheme; ctx.font = "150px Cairo";
+                ctx.fillText(currentSymbol, centerX, 410);
+            }
+
+            // العنوان الرئيسي
+            ctx.fillStyle = "#2d3436";
+            ctx.font = "bold 80px Cairo";
+            ctx.fillText("عيد فطر سعيد", centerX, 650);
+
+            // اسم الطفل
+            ctx.fillStyle = currentTheme;
+            ctx.font = "bold 95px Cairo";
+            ctx.fillText(name, centerX, 780);
+
+            // الجملة المختارة (كل عام وانتم بخير)
+            ctx.fillStyle = "#636e72";
+            ctx.font = "bold 55px Cairo";
+            ctx.fillText(childChoice, centerX, 920);
+
+            // منطقة المربية سوزان سعدة
+            ctx.fillStyle = currentTheme;
+            ctx.globalAlpha = 0.05;
+            ctx.fillRect(centerX - 400, 1030, 800, 220);
+            ctx.globalAlpha = 1.0;
+            ctx.strokeStyle = currentTheme; ctx.lineWidth = 3; ctx.strokeRect(centerX - 400, 1030, 800, 220);
+
+            ctx.fillStyle = "#2d3436";
+            ctx.font = "bold 45px Cairo";
+            ctx.fillText("بكل الحب والتهاني لكم..", centerX, 1110);
+            ctx.fillStyle = currentTheme;
+            ctx.font = "bold 60px Cairo";
+            ctx.fillText("المربية: سوزان سعدة", centerX, 1190);
+
+            // التذييل
+            ctx.font = "bold 30px Cairo";
+            ctx.fillStyle = "#b2bec3";
+            ctx.fillText("بستان الأمل - لواء الشمال - 2026", centerX, 1330);
+
+            // أيقونات زينة
+            ctx.font = "55px Cairo";
+            ctx.fillText("🎈", 120, 120);
+            ctx.fillText("🍬", 880, 120);
+            ctx.fillText("✨", 120, 1280);
+            ctx.fillText("🎉", 880, 1280);
+
+            preview.src = canvas.toDataURL("image/png");
+        }
+
+        async function shareCard() {
+            try {
+                const dataUrl = canvas.toDataURL("image/png");
+                const response = await fetch(dataUrl);
+                const blob = await response.blob();
+                const file = new File([blob], 'eid-bustan.png', { type: 'image/png' });
+                if (navigator.share) {
+                    await navigator.share({ files: [file], title: 'عيد فطر سعيد من بستان الأمل' });
+                } else {
+                    alert("لحفظ الصورة: اضغط مطولاً عليها ثم اختر حفظ.");
+                }
+            } catch (err) {
+                alert("اضغط مطولاً على الصورة لحفظها.");
+            }
+        }
+
+        function downloadCard() {
+            const link = document.createElement('a');
+            link.download = 'بستان_الأمل_عيد.png';
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+        }
+
+        window.onload = () => {
+            document.fonts.ready.then(() => { setTimeout(drawCard, 500); });
+        };
+    </script>
+</body>
+</html>
